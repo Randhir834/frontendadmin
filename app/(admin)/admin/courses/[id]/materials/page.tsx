@@ -2,7 +2,7 @@
 
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
-import { Loader2, Upload, FileText, Trash2, Eye, ArrowLeft } from 'lucide-react';
+import { Loader2, Upload, FileText, Trash2, Eye, ArrowLeft, Folder, ChevronDown, ChevronRight } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { courseService } from '@/services/courseService';
@@ -21,6 +21,7 @@ interface CourseMaterial {
   mime_type: string;
   uploaded_by_name: string;
   created_at: string;
+  folder_path?: string;
 }
 
 export default function AdminCourseMaterialsPage({ params }: { params: Promise<{ id: string }> }) {
@@ -33,6 +34,7 @@ export default function AdminCourseMaterialsPage({ params }: { params: Promise<{
   const [showUploadModal, setShowUploadModal] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState<CourseMaterial | null>(null);
   const [showLogsModal, setShowLogsModal] = useState(false);
+  const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -62,6 +64,13 @@ export default function AdminCourseMaterialsPage({ params }: { params: Promise<{
       console.error('Failed to fetch materials:', error);
       setMaterials([]);
     }
+  };
+
+  const toggleFolder = (folderPath: string) => {
+    setExpandedFolders(prev => ({
+      ...prev,
+      [folderPath]: !prev[folderPath]
+    }));
   };
 
   const handleDelete = async (materialId: number) => {
@@ -163,53 +172,130 @@ export default function AdminCourseMaterialsPage({ params }: { params: Promise<{
             </div>
           ) : (
             <div className="space-y-3">
-              {materials.map((material) => (
-                <div
-                  key={material.id}
-                  className="flex items-start gap-4 p-4 border border-[#E2E8F0] rounded-lg hover:border-[#1E88E5]/20 transition-colors"
-                >
-                  <div className="text-3xl flex-shrink-0">
-                    {courseMaterialService.getFileIcon(material.file_type)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="font-medium text-[#1E293B]">{material.title}</h4>
-                    {material.description && (
-                      <p className="text-sm text-[#64748B] mt-1 line-clamp-2">
-                        {material.description}
-                      </p>
-                    )}
-                    <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-[#64748B]">
-                      <span>{courseMaterialService.formatFileSize(material.file_size)}</span>
-                      <span>•</span>
-                      <span>{material.file_type.toUpperCase()}</span>
-                      <span>•</span>
-                      <span>Uploaded by {material.uploaded_by_name}</span>
-                      <span>•</span>
-                      <span>{courseMaterialService.formatDate(material.created_at)}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleViewLogs(material)}
-                      className="flex items-center gap-2"
-                    >
-                      <Eye className="size-4" />
-                      Logs
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleDelete(material.id)}
-                      className="flex items-center gap-2 text-[#EF4444] border-[#EF4444] hover:bg-[#FEE2E2]"
-                    >
-                      <Trash2 className="size-4" />
-                      Delete
-                    </Button>
-                  </div>
-                </div>
-              ))}
+              {(() => {
+                // Helper function to extract numeric value for natural sorting
+                const extractNumericValue = (text: string): number => {
+                  if (!text) return 0;
+                  const match = text.match(/\d+/);
+                  return match ? parseInt(match[0], 10) : 0;
+                };
+
+                // Group materials by folder
+                const groupedMaterials = materials.reduce((acc, material) => {
+                  const folder = material.folder_path || 'Root';
+                  if (!acc[folder]) {
+                    acc[folder] = [];
+                  }
+                  acc[folder].push(material);
+                  return acc;
+                }, {} as Record<string, CourseMaterial[]>);
+
+                // Sort folder names numerically
+                const sortedFolderPaths = Object.keys(groupedMaterials).sort((a, b) => {
+                  // Root always comes first
+                  if (a === 'Root') return -1;
+                  if (b === 'Root') return 1;
+                  
+                  // Extract numeric values for natural sorting
+                  const numA = extractNumericValue(a);
+                  const numB = extractNumericValue(b);
+                  
+                  if (numA !== numB) {
+                    return numA - numB;
+                  }
+                  
+                  // Fall back to string comparison if numeric values are the same
+                  return a.localeCompare(b);
+                });
+
+                return (
+                  <>
+                    {sortedFolderPaths.map((folderPath) => {
+                      const isExpanded = expandedFolders[folderPath] !== false; // Default to expanded
+                      const fileCount = groupedMaterials[folderPath].length;
+
+                      return (
+                        <div key={folderPath} className="space-y-3">
+                          {/* Folder Header */}
+                          {folderPath !== 'Root' && (
+                            <button
+                              type="button"
+                              onClick={() => toggleFolder(folderPath)}
+                              className="w-full flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-blue-50 to-blue-100/50 rounded-lg border border-blue-200 hover:border-blue-400 transition-all cursor-pointer"
+                            >
+                              {isExpanded ? (
+                                <ChevronDown className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                              ) : (
+                                <ChevronRight className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                              )}
+                              <Folder className="h-5 w-5 text-blue-600 flex-shrink-0" />
+                              <div className="flex-1 text-left">
+                                <h4 className="font-semibold text-blue-900">{folderPath}</h4>
+                                <p className="text-xs text-blue-600 mt-0.5">
+                                  {fileCount} file{fileCount !== 1 ? 's' : ''}
+                                </p>
+                              </div>
+                            </button>
+                          )}
+
+                          {/* Materials in Folder */}
+                          {isExpanded && (
+                            <div className="space-y-3">
+                              {groupedMaterials[folderPath].map((material) => (
+                                <div
+                                  key={material.id}
+                                  className="flex items-start gap-4 p-4 border border-[#E2E8F0] rounded-lg hover:border-[#1E88E5]/20 transition-colors"
+                                >
+                                  <div className="text-3xl flex-shrink-0">
+                                    {courseMaterialService.getFileIcon(material.file_type)}
+                                  </div>
+                                  <div className="flex-1 min-w-0">
+                                    <h4 className="font-medium text-[#1E293B]">{material.title}</h4>
+                                    {material.description && (
+                                      <p className="text-sm text-[#64748B] mt-1 line-clamp-2">
+                                        {material.description}
+                                      </p>
+                                    )}
+                                    <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-[#64748B]">
+                                      <span>{courseMaterialService.formatFileSize(material.file_size)}</span>
+                                      <span>•</span>
+                                      <span>{material.file_type.toUpperCase()}</span>
+                                      <span>•</span>
+                                      <span>Uploaded by {material.uploaded_by_name}</span>
+                                      <span>•</span>
+                                      <span>{courseMaterialService.formatDate(material.created_at)}</span>
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center gap-2 flex-shrink-0">
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleViewLogs(material)}
+                                      className="flex items-center gap-2"
+                                    >
+                                      <Eye className="size-4" />
+                                      Logs
+                                    </Button>
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={() => handleDelete(material.id)}
+                                      className="flex items-center gap-2 text-[#EF4444] border-[#EF4444] hover:bg-[#FEE2E2]"
+                                    >
+                                      <Trash2 className="size-4" />
+                                      Delete
+                                    </Button>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </>
+                );
+              })()}
             </div>
           )}
         </CardContent>

@@ -895,7 +895,33 @@ export default function AdminCreateCoursePage() {
                   </Button>
                 </div>
 
-                {Object.keys(groupedMaterials).map((folderPath) => (
+                {(() => {
+                  // Helper function to extract numeric value for natural sorting
+                  const extractNumericValue = (text: string): number => {
+                    if (!text) return 0;
+                    const match = text.match(/\d+/);
+                    return match ? parseInt(match[0], 10) : 0;
+                  };
+
+                  // Sort folder names numerically
+                  const sortedFolderPaths = Object.keys(groupedMaterials).sort((a, b) => {
+                    // Root always comes first
+                    if (a === 'Root') return -1;
+                    if (b === 'Root') return 1;
+                    
+                    // Extract numeric values for natural sorting
+                    const numA = extractNumericValue(a);
+                    const numB = extractNumericValue(b);
+                    
+                    if (numA !== numB) {
+                      return numA - numB;
+                    }
+                    
+                    // Fall back to string comparison if numeric values are the same
+                    return a.localeCompare(b);
+                  });
+
+                  return sortedFolderPaths.map((folderPath) => (
                   <div key={folderPath} className="space-y-2">
                     {folderPath !== 'Root' && (
                       <div className="flex items-center gap-2 text-sm font-medium text-[#1E293B] bg-[#F8FAFC] px-3 py-2 rounded-lg">
@@ -992,7 +1018,8 @@ export default function AdminCreateCoursePage() {
                       );
                     })}
                   </div>
-                ))}
+                  ));
+                })()}
               </div>
             )}
           </CardContent>

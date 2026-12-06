@@ -29,7 +29,7 @@ export default function Navigation() {
   const pathname = usePathname() || '';
 
   useEffect(() => {
-    const userData = localStorage.getItem('admin:user');
+    const userData = localStorage.getItem('user');
     if (userData) {
       try {
         setUser(JSON.parse(userData));
@@ -40,15 +40,15 @@ export default function Navigation() {
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('admin:user');
-    localStorage.removeItem('admin:token');
-    router.push('/admin/login');
+    localStorage.removeItem('user');
+    localStorage.removeItem('token');
+    router.push('/login');
   };
 
   if (!user) return null;
 
   const adminNavItems = [
-    { href: '/admin/dashboard', icon: Home, label: 'Dashboard' },
+    { href: '/admin', icon: Home, label: 'Dashboard' },
     { href: '/admin/courses', icon: BookOpen, label: 'Courses' },
     { href: '/admin/students', icon: GraduationCap, label: 'Students' },
     { href: '/admin/instructors', icon: UserCheck, label: 'Instructors' },
@@ -69,7 +69,7 @@ export default function Navigation() {
         <div className="flex items-center justify-between h-16">
           {/* Logo and Brand */}
           <div className="flex items-center space-x-4">
-            <Link href={user.role === 'admin' ? '/admin/dashboard' : '/instructor'} className="flex items-center space-x-2">
+            <Link href={user.role === 'admin' ? '/admin' : '/instructor'} className="flex items-center space-x-2">
               <Shield className="h-8 w-8 text-blue-600" />
               <span className="text-xl font-bold text-gray-900">PlayFit</span>
             </Link>

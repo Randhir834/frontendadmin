@@ -1,8 +1,5 @@
 'use client';
 
-import { useLiveClassClock } from '@/hooks/useLiveClassClock';
-import { canJoinLiveClass } from '@/utils/liveClassTiming';
-
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import api from '@/services/api';
@@ -101,7 +98,6 @@ interface Instructor {
 }
 
 export default function StudentDetailPage() {
-  const now = useLiveClassClock();
   const params = useParams();
   const router = useRouter();
   const studentId = params?.id as string;
@@ -794,20 +790,15 @@ export default function StudentDetailPage() {
                           }`}>
                             {liveClass.status}
                           </span>
-                          {canJoinLiveClass(liveClass, now) && (
-                            <a
-                              href={liveClass.meet_link}
-                              onClick={(event) => {
-                                if (!canJoinLiveClass(liveClass)) event.preventDefault();
-                              }}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="p-2 hover:bg-[#E2E8F0] rounded transition-colors"
-                              title="Open Meet Link"
-                            >
-                              <ExternalLink className="w-4 h-4 text-[#6366F1]" />
-                            </a>
-                          )}
+                          <a
+                            href={liveClass.meet_link}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="p-2 hover:bg-[#E2E8F0] rounded transition-colors"
+                            title="Open Meet Link"
+                          >
+                            <ExternalLink className="w-4 h-4 text-[#6366F1]" />
+                          </a>
                         </div>
                       </div>
                     ))}

@@ -18,54 +18,54 @@ export default function RoleGuard({
   useEffect(() => {
     const checkAuth = () => {
       // Check if logout was initiated - prevent bfcache access
-      const logoutInitiated = sessionStorage.getItem('admin:logout_initiated');
+      const logoutInitiated = sessionStorage.getItem('logout_initiated');
       if (logoutInitiated === 'true') {
-        sessionStorage.removeItem('admin:logout_initiated');
-        localStorage.removeItem('admin:user');
-        localStorage.removeItem('admin:token');
-        localStorage.removeItem('admin:sessionToken');
-        sessionStorage.removeItem('admin:auth_session');
+        sessionStorage.removeItem('logout_initiated');
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('sessionToken');
+        sessionStorage.removeItem('auth_session');
         setIsAuthorized(false);
         setIsChecking(false);
-        window.location.href = '/admin/login';
+        window.location.href = '/login';
         return false;
       }
 
-      const rawUser = localStorage.getItem('admin:user');
-      const token = localStorage.getItem('admin:token');
-      const authSession = sessionStorage.getItem('admin:auth_session');
+      const rawUser = localStorage.getItem('user');
+      const token = localStorage.getItem('token');
+      const authSession = sessionStorage.getItem('auth_session');
 
       // If no token or no auth session, redirect to login
       if (!rawUser || !token || !authSession) {
         setIsAuthorized(false);
         setIsChecking(false);
-        router.replace('/admin/login');
+        router.replace('/login');
         return false;
       }
 
       try {
         const user = JSON.parse(rawUser) as { role?: string };
         if (!user?.role || !allowedRoles.includes(user.role as 'admin' | 'instructor' | 'student')) {
-          localStorage.removeItem('admin:user');
-          localStorage.removeItem('admin:token');
-          localStorage.removeItem('admin:sessionToken');
-          sessionStorage.removeItem('admin:auth_session');
+          localStorage.removeItem('user');
+          localStorage.removeItem('token');
+          localStorage.removeItem('sessionToken');
+          sessionStorage.removeItem('auth_session');
           setIsAuthorized(false);
           setIsChecking(false);
-          router.replace('/admin/login');
+          router.replace('/login');
           return false;
         }
         setIsAuthorized(true);
         setIsChecking(false);
         return true;
       } catch {
-        localStorage.removeItem('admin:user');
-        localStorage.removeItem('admin:token');
-        localStorage.removeItem('admin:sessionToken');
-        sessionStorage.removeItem('admin:auth_session');
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('sessionToken');
+        sessionStorage.removeItem('auth_session');
         setIsAuthorized(false);
         setIsChecking(false);
-        router.replace('/admin/login');
+        router.replace('/login');
         return false;
       }
     };
@@ -112,7 +112,7 @@ export default function RoleGuard({
     // Listen for custom logout event
     const handleLogout = () => {
       setIsAuthorized(false);
-      router.replace('/admin/login');
+      router.replace('/login');
     };
 
     // Add pageshow listener for bfcache detection
@@ -139,7 +139,7 @@ export default function RoleGuard({
     const unloadHandler = () => {
       // This will be cleared if page is truly unloaded
       // but persist if cached
-      sessionStorage.setItem('admin:page_loaded', 'true');
+      sessionStorage.setItem('page_loaded', 'true');
     };
 
     window.addEventListener('beforeunload', unloadHandler);

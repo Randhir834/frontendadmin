@@ -17,8 +17,8 @@ api.interceptors.request.use(
       const isPublicEndpoint = publicEndpoints.some(endpoint => config.url?.includes(endpoint));
       
       if (!isPublicEndpoint) {
-        const token = localStorage.getItem('admin:token');
-        const sessionToken = localStorage.getItem('admin:sessionToken');
+        const token = localStorage.getItem('token');
+        const sessionToken = localStorage.getItem('sessionToken');
         
         if (token) {
           config.headers.Authorization = `Bearer ${token}`;
@@ -40,10 +40,10 @@ api.interceptors.response.use(
     // Handle 401 - Unauthorized (invalid/expired token)
     if (error.response?.status === 401) {
       if (typeof window !== 'undefined') {
-        localStorage.removeItem('admin:token');
-        localStorage.removeItem('admin:user');
-        localStorage.removeItem('admin:sessionToken');
-        window.location.href = '/admin/login';
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('sessionToken');
+        window.location.href = '/login';
       }
     }
     

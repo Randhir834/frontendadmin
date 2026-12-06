@@ -12,7 +12,7 @@ import {
 import { userService, UserProfile } from '@/services/userService';
 
 const menuItems = [
-  { label: 'Dashboard', href: '/admin/dashboard', icon: LayoutDashboard },
+  { label: 'Dashboard', href: '/admin', icon: LayoutDashboard },
   { label: 'Students', href: '/admin/students', icon: GraduationCap },
   { label: 'Instructors', href: '/admin/instructors', icon: Users },
   { label: 'Student Leads', href: '/admin/student-leads', icon: UserPlus },
@@ -100,7 +100,7 @@ export default function AdminDashboardLayout({ children }: AdminDashboardLayoutP
         <div className="relative border-b border-[#E0E0E0] lg:border-none flex items-center justify-center px-3 py-4 sm:px-4 sm:py-5 lg:px-5 lg:py-6 shrink-0">
           <div className="relative flex items-center justify-center shrink-0 transition-all duration-300 w-full h-12 sm:h-14 md:h-16 lg:h-20">
             <img
-              src="/admin-assets/logo.jpg"
+              src="/logo.jpg"
               alt="PlayFit"
               className="w-full h-full object-contain max-w-full max-h-full"
             />
@@ -117,8 +117,8 @@ export default function AdminDashboardLayout({ children }: AdminDashboardLayoutP
           {/* Navigation */}
           <nav className="px-2 sm:px-3 lg:px-3 space-y-0.5 lg:space-y-1">
             {menuItems.map((item, index) => {
-              const isActive = item.href === '/admin/dashboard'
-                ? pathname === '/admin/dashboard'
+              const isActive = item.href === '/admin'
+                ? pathname === '/admin'
                 : pathname === item.href || pathname?.startsWith(item.href + '/');
               return (
                 <Link

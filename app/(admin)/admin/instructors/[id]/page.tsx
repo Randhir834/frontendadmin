@@ -181,7 +181,7 @@ export default function InstructorProfilePage() {
         <div className="flex flex-col md:flex-row items-start gap-8">
           {user.avatar_url ? (
             <img 
-              src={user.avatar_url.startsWith('http') ? user.avatar_url : user.avatar_url}
+              src={user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5001${user.avatar_url}`}
               alt={user.name}
               className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-lg"
               key={user.avatar_url} // Force re-render when avatar changes

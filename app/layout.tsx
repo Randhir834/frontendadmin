@@ -22,9 +22,9 @@ export const metadata: Metadata = {
   title: "PlayFit Admin",
   description: "PlayFit Admin - Interactive Learning Platform Administration Portal",
   icons: {
-    icon: "/admin-assets/logo.jpg",
-    shortcut: "/admin-assets/logo.jpg",
-    apple: "/admin-assets/logo.jpg",
+    icon: "/logo.jpg",
+    shortcut: "/logo.jpg",
+    apple: "/logo.jpg",
   },
 };
 

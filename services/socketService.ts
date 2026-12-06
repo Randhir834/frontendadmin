@@ -1,4 +1,3 @@
-import { socketAuth } from '@/lib/socketAuth';
 import { io, Socket } from 'socket.io-client';
 
 class SocketService {
@@ -10,9 +9,9 @@ class SocketService {
       return this.socket;
     }
 
+    const backendUrl = process.env.NEXT_PUBLIC_SOCKET_URL || 'http://localhost:5001';
     
-    this.socket = io({
-      auth: socketAuth,
+    this.socket = io(backendUrl, {
       withCredentials: true,
       transports: ['websocket', 'polling']
     });

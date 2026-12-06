@@ -59,7 +59,7 @@ export default function SecureFileViewer({
         const tokenResponse = await fetch(`/api/materials/${materialId}/token`, {
           method: 'POST',
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('admin:token')}`,
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
             'Content-Type': 'application/json'
           }
         });
@@ -73,7 +73,7 @@ export default function SecureFileViewer({
         // Get secure URL
         const urlResponse = await fetch(`/api/materials/secure/${token}`, {
           headers: {
-            'Authorization': `Bearer ${localStorage.getItem('admin:token')}`
+            'Authorization': `Bearer ${localStorage.getItem('token')}`
           }
         });
 

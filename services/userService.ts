@@ -51,13 +51,13 @@ export const userService = {
   logout: () => {
     if (typeof window !== 'undefined') {
       // Clear all authentication data
-      localStorage.removeItem('admin:token');
-      localStorage.removeItem('admin:user');
-      localStorage.removeItem('admin:sessionToken');
-      sessionStorage.removeItem('admin:auth_session');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      localStorage.removeItem('sessionToken');
+      sessionStorage.removeItem('auth_session');
       
       // Set logout flag to prevent bfcache access
-      sessionStorage.setItem('admin:logout_initiated', 'true');
+      sessionStorage.setItem('logout_initiated', 'true');
       
       // Clear any cached data
       if ('caches' in window) {
@@ -73,7 +73,7 @@ export const userService = {
       
       // Use window.location.href with cache-busting to force full page reload
       // This prevents bfcache from restoring the previous page
-      window.location.href = `/admin/login?logout=${Date.now()}`;
+      window.location.href = `/login?logout=${Date.now()}`;
     }
   },
 };

@@ -20,37 +20,37 @@ export default function LoginPage() {
   // Redirect if already authenticated and clear logout flag
   useEffect(() => {
     // Clear logout flag if present
-    sessionStorage.removeItem('admin:logout_initiated');
+    sessionStorage.removeItem('logout_initiated');
     
     // Clear any stale tokens on logout redirect
     if (typeof window !== 'undefined') {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.has('logout') || urlParams.has('session_expired')) {
-        localStorage.removeItem('admin:token');
-        localStorage.removeItem('admin:user');
-        localStorage.removeItem('admin:sessionToken');
-        sessionStorage.removeItem('admin:auth_session');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('sessionToken');
+        sessionStorage.removeItem('auth_session');
       }
     }
     
-    const token = localStorage.getItem('admin:token');
-    const user = localStorage.getItem('admin:user');
+    const token = localStorage.getItem('token');
+    const user = localStorage.getItem('user');
     
     if (token && user) {
       try {
         const userData = JSON.parse(user);
         if (userData.role === 'admin') {
           // Set auth session to prevent redirect loop
-          sessionStorage.setItem('admin:auth_session', 'active');
-          router.replace('/admin/dashboard');
+          sessionStorage.setItem('auth_session', 'active');
+          router.replace('/dashboard');
           return;
         }
       } catch {
         // Invalid user data, clear it
-        localStorage.removeItem('admin:token');
-        localStorage.removeItem('admin:user');
-        localStorage.removeItem('admin:sessionToken');
-        sessionStorage.removeItem('admin:auth_session');
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+        localStorage.removeItem('sessionToken');
+        sessionStorage.removeItem('auth_session');
       }
     }
   }, [router]);
@@ -75,7 +75,7 @@ export default function LoginPage() {
       login(data.user, data.token, data.sessionToken);
       
       // Use replace to prevent back navigation to login page after successful login
-      router.replace('/admin/dashboard');
+      router.replace('/dashboard');
     } catch (err: unknown) {
       logTechnicalError('Admin Login', err);
       const message = getUserFriendlyError(err);
@@ -95,7 +95,7 @@ export default function LoginPage() {
         </>
       }
       leftSubtitle="Empowering administrators to oversee, manage, and deliver exceptional learning experiences."
-      leftImage="/admin-assets/images/logininadmin.png"
+      leftImage="/images/logininadmin.png"
     >
       <h2 className="text-xl sm:text-2xl font-bold text-text-primary text-center mb-2">Admin Login</h2>
       <p className="text-center text-xs sm:text-sm text-text-muted mb-6 sm:mb-8">Welcome back! Please login to your account.</p>
@@ -160,7 +160,7 @@ export default function LoginPage() {
         </div>
 
         <div className="text-right">
-          <Link href="/admin/forgot-password" className="text-xs sm:text-sm text-primary-500 hover:text-primary-600 font-medium">Forgot Password?</Link>
+          <Link href="/forgot-password" className="text-xs sm:text-sm text-primary-500 hover:text-primary-600 font-medium">Forgot Password?</Link>
         </div>
 
         <button

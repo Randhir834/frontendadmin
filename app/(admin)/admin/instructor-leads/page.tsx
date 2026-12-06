@@ -60,13 +60,13 @@ export default function InstructorLeadsPage() {
   // Check authentication
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('admin:token');
-      const user = localStorage.getItem('admin:user');
+      const token = localStorage.getItem('token');
+      const user = localStorage.getItem('user');
 
       if (!token) {
         setAuthError(true);
         toast.error('Please login to access this page');
-        setTimeout(() => router.push('/admin/login'), 2000);
+        setTimeout(() => router.push('/login'), 2000);
         return;
       }
 
@@ -75,7 +75,7 @@ export default function InstructorLeadsPage() {
         if (userData?.role !== 'admin') {
           setAuthError(true);
           toast.error('Access denied. Admin privileges required.');
-          setTimeout(() => router.push('/admin/dashboard'), 2000);
+          setTimeout(() => router.push('/admin'), 2000);
           return;
         }
       } catch (error) {

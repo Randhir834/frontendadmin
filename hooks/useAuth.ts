@@ -17,8 +17,8 @@ export function useAuth() {
   useEffect(() => {
     const initAuth = async () => {
       try {
-        const storedUser = localStorage.getItem('admin:user');
-        const token = localStorage.getItem('admin:token');
+        const storedUser = localStorage.getItem('user');
+        const token = localStorage.getItem('token');
         
         if (storedUser && token) {
           try {
@@ -26,13 +26,13 @@ export function useAuth() {
             setUser(userData);
             setIsAuthenticated(true);
             // Set auth session if user is already logged in
-            sessionStorage.setItem('admin:auth_session', 'active');
+            sessionStorage.setItem('auth_session', 'active');
           } catch (parseError) {
             // Invalid stored user data - clear it
-            localStorage.removeItem('admin:user');
-            localStorage.removeItem('admin:token');
-            localStorage.removeItem('admin:sessionToken');
-            sessionStorage.removeItem('admin:auth_session');
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            localStorage.removeItem('sessionToken');
+            sessionStorage.removeItem('auth_session');
             setUser(null);
             setIsAuthenticated(false);
           }
@@ -53,22 +53,22 @@ export function useAuth() {
   }, []);
 
   const login = useCallback((userData: User, token: string, sessionToken?: string) => {
-    localStorage.setItem('admin:token', token);
-    localStorage.setItem('admin:user', JSON.stringify(userData));
+    localStorage.setItem('token', token);
+    localStorage.setItem('user', JSON.stringify(userData));
     if (sessionToken) {
-      localStorage.setItem('admin:sessionToken', sessionToken);
+      localStorage.setItem('sessionToken', sessionToken);
     }
     // Set auth session to prevent redirect loops
-    sessionStorage.setItem('admin:auth_session', 'active');
+    sessionStorage.setItem('auth_session', 'active');
     setUser(userData);
     setIsAuthenticated(true);
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('admin:token');
-    localStorage.removeItem('admin:user');
-    localStorage.removeItem('admin:sessionToken');
-    sessionStorage.removeItem('admin:auth_session');
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    localStorage.removeItem('sessionToken');
+    sessionStorage.removeItem('auth_session');
     setUser(null);
     setIsAuthenticated(false);
   }, []);

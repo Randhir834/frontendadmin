@@ -29,7 +29,7 @@ function SidebarLayoutContent({ children, items, title = 'PlayFit', searchPlaceh
   const [searchQuery, setSearchQuery] = useState(searchParams?.get('search') || '');
 
   useEffect(() => {
-    const rawUser = localStorage.getItem('admin:user');
+    const rawUser = localStorage.getItem('user');
     if (!rawUser) return;
     try {
       const user = JSON.parse(rawUser) as { name?: string };
@@ -40,9 +40,9 @@ function SidebarLayoutContent({ children, items, title = 'PlayFit', searchPlaceh
   }, []);
 
   const handleLogout = () => {
-    localStorage.removeItem('admin:token');
-    localStorage.removeItem('admin:user');
-    window.location.href = '/admin/login';
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    window.location.href = '/login';
   };
 
   const handleSearch = (e: React.FormEvent) => {

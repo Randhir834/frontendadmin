@@ -1,5 +1,7 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
+
 import { useEffect, useState, Suspense } from 'react';
 import Link from 'next/link';
 import { useSearchParams, useRouter } from 'next/navigation';
@@ -175,7 +177,7 @@ function SidebarLayoutContent({ children, items, title = 'PlayFit', searchPlaceh
 
 export default function SidebarLayout(props: SidebarLayoutProps) {
   return (
-    <Suspense fallback={<div className="flex-1 bg-background" />}>
+    <Suspense fallback={<PageLoading />}>
       <SidebarLayoutContent {...props} />
     </Suspense>
   );

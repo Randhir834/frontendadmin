@@ -1,5 +1,6 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { 
@@ -62,14 +63,7 @@ export default function AdminDetailPage() {
   };
 
   if (loading) {
-    return (
-      <div className="p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <Loader2 size={48} className="text-red-600 animate-spin" />
-          <p className="text-gray-600">Loading administrator details...</p>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (error || !user) {

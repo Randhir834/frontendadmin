@@ -1,8 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState, use } from 'react';
 import Link from 'next/link';
-import { Loader2, Upload, FileText, Trash2, Eye, ArrowLeft, Folder, ChevronDown, ChevronRight } from 'lucide-react';
+import { Upload, FileText, Trash2, Eye, ArrowLeft, Folder, ChevronDown, ChevronRight } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import { courseService } from '@/services/courseService';
@@ -56,15 +59,18 @@ export default function AdminCourseMaterialsPage({ params }: { params: Promise<{
     fetchData();
   }, [courseId]);
 
-  const fetchMaterials = async () => {
+  const fetchMaterials = async (background = false) => {
     try {
       const res = await courseMaterialService.getCourseMaterials(courseId);
       setMaterials(res.materials || []);
     } catch (error) {
+      if (background) throw error;
       console.error('Failed to fetch materials:', error);
       setMaterials([]);
     }
   };
+
+  useDataRefresh('materials', () => fetchMaterials(true));
 
   const toggleFolder = (folderPath: string) => {
     setExpandedFolders(prev => ({
@@ -94,13 +100,7 @@ export default function AdminCourseMaterialsPage({ params }: { params: Promise<{
   };
 
   if (loading) {
-    return (
-      <div className="p-4 md:p-8 max-w-[1400px] mx-auto">
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-8 animate-spin text-[#1E88E5]" />
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!course) {

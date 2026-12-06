@@ -120,7 +120,7 @@ export default function ResetPasswordPage() {
       }
       leftSubtitle="Choose a strong password for your administrator account."
     >
-      <Suspense fallback={<PageLoading message="Loading..." />}>
+      <Suspense fallback={<PageLoading />}>
         <ResetPasswordForm />
       </Suspense>
     </AdminAuthSplitShell>

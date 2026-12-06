@@ -1,5 +1,8 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
 import React, { useState, useEffect } from 'react';
 import { 
   Upload, 
@@ -48,17 +51,20 @@ export default function CourseMaterialsManager({
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
   // Fetch course materials
-  const fetchMaterials = async () => {
+  const fetchMaterials = async (background = false) => {
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       const data = await courseMaterialService.getCourseMaterials(courseId);
       setMaterials(data.materials || []);
     } catch (err) {
+      if (background) throw err;
       setError(err instanceof Error ? err.message : 'Failed to load materials');
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('materials', () => fetchMaterials(true));
 
   useEffect(() => {
     fetchMaterials();
@@ -307,12 +313,7 @@ export default function CourseMaterialsManager({
           <CardTitle>Uploaded Materials</CardTitle>
         </CardHeader>
         <CardContent>
-          {loading ? (
-            <div className="text-center py-8">
-              <Clock className="h-8 w-8 animate-spin mx-auto mb-4 text-gray-400" />
-              <p className="text-gray-500">Loading materials...</p>
-            </div>
-          ) : materials.length === 0 ? (
+          {loading ? <SectionLoading /> : materials.length === 0 ? (
             <div className="text-center py-8">
               <FileText className="h-12 w-12 mx-auto mb-4 text-gray-400" />
               <p className="text-gray-500">No materials uploaded yet</p>

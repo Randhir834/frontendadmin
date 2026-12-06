@@ -1,5 +1,6 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { 
@@ -139,14 +140,7 @@ export default function InstructorProfilePage() {
   };
 
   if (loading) {
-    return (
-      <div className="p-4 sm:p-6 lg:p-8">
-        <div className="flex flex-col items-center justify-center py-20 gap-4">
-          <Loader2 size={40} className="text-primary-500 animate-spin" />
-          <p className="text-gray-600">Loading instructor profile...</p>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (error || !user) {

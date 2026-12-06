@@ -1,5 +1,7 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { BarChart3 } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
@@ -9,9 +11,20 @@ import type { DashboardStats } from '@/types';
 export default function AdminAnalyticsPage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
 
+  const [loading, setLoading] = useState(true);
+
+  const fetchStats = async () => {
+    const data = await adminService.getAnalytics();
+    setStats(data.stats);
+  };
+
   useEffect(() => {
-    adminService.getAnalytics().then((data) => setStats(data.stats)).catch(() => setStats(null));
+    void fetchStats().catch(console.error).finally(() => setLoading(false));
   }, []);
+
+  useDataRefresh('users courses enrollments admin', fetchStats);
+
+  if (loading) return <PageLoading />;
 
   return (
     <div className="p-4 sm:p-6 space-y-4 sm:space-y-6">

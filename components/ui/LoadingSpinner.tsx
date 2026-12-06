@@ -1,4 +1,3 @@
-import React from 'react';
 import { Loader2 } from 'lucide-react';
 
 interface LoadingSpinnerProps {
@@ -8,92 +7,36 @@ interface LoadingSpinnerProps {
   className?: string;
 }
 
-const sizeClasses = {
-  sm: 'h-4 w-4',
-  md: 'h-8 w-8',
-  lg: 'h-12 w-12',
-  xl: 'h-16 w-16'
-};
+const sizes = { sm: 16, md: 32, lg: 40, xl: 48 };
 
-export default function LoadingSpinner({ 
-  size = 'md', 
-  message, 
-  fullScreen = false,
-  className = '' 
+export default function LoadingSpinner({
+  size = 'md', message, fullScreen = false, className = '',
 }: LoadingSpinnerProps) {
-  const content = (
-    <div className={`flex flex-col items-center justify-center gap-4 ${className}`}>
-      <div className="relative">
-        <Loader2 
-          className={`${sizeClasses[size]} animate-spin text-blue-600`}
-          strokeWidth={2.5}
-        />
-        <div className={`${sizeClasses[size]} absolute inset-0 rounded-full bg-blue-100 opacity-20 animate-pulse`} />
-      </div>
-      {message && (
-        <p className="text-sm font-medium text-gray-600 animate-pulse">
-          {message}
-        </p>
-      )}
-    </div>
-  );
-
-  if (fullScreen) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center bg-white/80 backdrop-blur-sm z-50">
-        {content}
-      </div>
-    );
-  }
-
-  return content;
-}
-
-// Page-level loading component
-export function PageLoading({ message = 'Loading...' }: { message?: string }) {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
-      <div className="text-center">
-        <div className="relative inline-block">
-          <Loader2 
-            className="h-16 w-16 animate-spin text-blue-600"
-            strokeWidth={2.5}
-          />
-          <div className="h-16 w-16 absolute inset-0 rounded-full bg-blue-100 opacity-20 animate-pulse" />
-        </div>
-        <p className="mt-6 text-base font-medium text-gray-700 animate-pulse">
-          {message}
-        </p>
-      </div>
+    <div
+      role="status"
+      aria-label={message ?? 'Loading'}
+      className={`flex flex-col items-center justify-center gap-3 ${fullScreen ? 'fixed inset-0 z-50 bg-white/90' : ''} ${className}`}
+    >
+      <Loader2 aria-hidden="true" size={sizes[size]} className="text-blue-600 motion-safe:animate-spin" strokeWidth={2.5} />
+      {message && <p className="text-sm font-medium text-slate-600">{message}</p>}
     </div>
   );
 }
 
-// Card/Section loading component
-export function SectionLoading({ message }: { message?: string }) {
-  return (
-    <div className="flex items-center justify-center py-12">
-      <div className="text-center">
-        <Loader2 
-          className="h-10 w-10 animate-spin text-blue-600 mx-auto"
-          strokeWidth={2.5}
-        />
-        {message && (
-          <p className="mt-3 text-sm text-gray-600 animate-pulse">
-            {message}
-          </p>
-        )}
-      </div>
-    </div>
-  );
+export function PageLoading() {
+  return <LoadingSpinner message="Loading…" className="min-h-[60svh] w-full px-4 py-12" />;
 }
 
-// Inline loading component
+export function SectionLoading({ message = 'Loading…' }: { message?: string }) {
+  return <LoadingSpinner message={message} className="min-h-32 w-full px-4 py-6" />;
+}
+
 export function InlineLoading({ message }: { message?: string }) {
   return (
-    <div className="flex items-center gap-2 text-sm text-gray-600">
-      <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+    <span role="status" aria-label={message ?? 'Loading'} className="inline-flex items-center gap-2">
+      <Loader2 aria-hidden="true" size={16} className="motion-safe:animate-spin" />
       {message && <span>{message}</span>}
-    </div>
+    </span>
   );
 }

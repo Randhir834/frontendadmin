@@ -1,6 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   MessageSquare, 
@@ -26,7 +29,8 @@ import {
 import { Review, ReviewStats, RatingDistribution } from '@/types';
 import Button from '@/components/ui/Button';
 import toast from 'react-hot-toast';
-import { io, Socket } from 'socket.io-client';
+import { io } from 'socket.io-client';
+import API_BASE_URL from '@/services/apiConfig';
 
 export default function ReviewsManagementPage() {
   const router = useRouter();
@@ -85,41 +89,20 @@ export default function ReviewsManagementPage() {
   }, [selectedStatus, authError]);
 
   useEffect(() => {
-    // Connect to Socket.IO for real-time updates
-    const socket: Socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001', {
-      transports: ['websocket', 'polling'],
+    const socket = io(new URL(API_BASE_URL, window.location.origin).origin);
+    socket.on('connect', () => socket.emit('join-admin-room'));
+    socket.on('new-review-submitted', () => {
+      toast.success('New review submitted!', { duration: 5000 });
     });
-
-    socket.on('connect', () => {
-      console.log('[Admin Reviews] Socket connected');
-      // Join the admin room to receive admin-specific events
-      socket.emit('join-admin-room');
-    });
-
-    // Listen for new review submissions
-    socket.on('new-review-submitted', (data) => {
-      console.log('[Admin Reviews] New review submitted:', data);
-      toast.success('New review submitted!', {
-        duration: 5000,
-      });
-      // Refresh the reviews list and stats
-      fetchReviews();
-      fetchStats();
-    });
-
-    socket.on('disconnect', () => {
-      console.log('[Admin Reviews] Socket disconnected');
-    });
-
-    // Cleanup on unmount
-    return () => {
-      socket.disconnect();
-    };
+    return () => { socket.disconnect(); };
   }, []);
 
-  const fetchReviews = async () => {
+  const latestRequest = useRef(0);
+
+  const fetchReviews = async (background = false) => {
+    const request = ++latestRequest.current;
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       console.log('[Reviews] Fetching reviews with status:', selectedStatus);
       
       let data;
@@ -130,8 +113,11 @@ export default function ReviewsManagementPage() {
       }
       
       console.log('[Reviews] Received data:', data);
+      if (request !== latestRequest.current) return;
       setReviews(data.reviews || []);
     } catch (error: any) {
+      if (request !== latestRequest.current) return;
+      if (background) throw error;
       console.error('[Reviews] Failed to fetch reviews:', error);
       console.error('[Reviews] Error response:', error.response?.data);
       
@@ -141,11 +127,13 @@ export default function ReviewsManagementPage() {
         toast.error(error.response?.data?.error || 'Failed to load reviews');
       }
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
 
-  const fetchStats = async () => {
+  useDataRefresh('reviews', () => fetchReviews(true), !authError);
+
+  const fetchStats = async (background = false) => {
     try {
       console.log('[Reviews] Fetching stats...');
       const data = await getReviewStats();
@@ -153,10 +141,13 @@ export default function ReviewsManagementPage() {
       setStats(data.stats);
       setRatingDistribution(data.ratingDistribution);
     } catch (error: any) {
+      if (background) throw error;
       console.error('[Reviews] Failed to fetch stats:', error);
       console.error('[Reviews] Error response:', error.response?.data);
     }
   };
+
+  useDataRefresh('reviews', () => fetchStats(true), !authError);
 
   const handleApprove = async (review: Review) => {
     if (!confirm(`Are you sure you want to approve this review from ${review.name}?`)) {
@@ -167,7 +158,7 @@ export default function ReviewsManagementPage() {
       setActionLoading(review.id);
       await approveReview(review.id);
       toast.success('Review approved successfully!');
-      fetchReviews();
+      void fetchReviews(true).catch(console.error);
       fetchStats();
     } catch (error) {
       console.error('Failed to approve review:', error);
@@ -193,7 +184,7 @@ export default function ReviewsManagementPage() {
       setShowRejectModal(false);
       setReviewToReject(null);
       setRejectNotes('');
-      fetchReviews();
+      void fetchReviews(true).catch(console.error);
       fetchStats();
     } catch (error) {
       console.error('Failed to reject review:', error);
@@ -212,7 +203,7 @@ export default function ReviewsManagementPage() {
       setActionLoading(review.id);
       await deleteReview(review.id);
       toast.success('Review deleted successfully');
-      fetchReviews();
+      void fetchReviews(true).catch(console.error);
       fetchStats();
     } catch (error) {
       console.error('Failed to delete review:', error);
@@ -390,11 +381,7 @@ export default function ReviewsManagementPage() {
         </div>
 
         {/* Reviews List */}
-        {loading ? (
-          <div className="flex items-center justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
-          </div>
-        ) : reviews.length === 0 ? (
+        {loading ? <PageLoading /> : reviews.length === 0 ? (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
             <MessageSquare className="w-16 h-16 text-gray-300 mx-auto mb-4" />
             <h3 className="text-lg font-semibold text-gray-900 mb-2">No Reviews Found</h3>

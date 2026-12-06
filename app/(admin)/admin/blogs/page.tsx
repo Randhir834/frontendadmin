@@ -1,6 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Plus, Edit, Trash2, Eye, Search, Filter, Calendar, User } from 'lucide-react';
 import { blogService } from '@/services/blogService';
@@ -18,9 +21,12 @@ export default function BlogsPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [total, setTotal] = useState(0);
 
-  const fetchBlogs = async () => {
+  const latestRequest = useRef(0);
+
+  const fetchBlogs = async (background = false) => {
+    const request = ++latestRequest.current;
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       const params: any = {
         page: currentPage,
         limit: 10,
@@ -35,15 +41,20 @@ export default function BlogsPage() {
       }
 
       const data = await blogService.getAllBlogs(params);
+      if (request !== latestRequest.current) return;
       setBlogs(data.blogs);
       setTotalPages(data.pagination.totalPages);
       setTotal(data.pagination.total);
     } catch (error) {
+      if (request !== latestRequest.current) return;
+      if (background) throw error;
       console.error('Error fetching blogs:', error);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('blogs', () => fetchBlogs(true));
 
   useEffect(() => {
     fetchBlogs();
@@ -63,7 +74,7 @@ export default function BlogsPage() {
     try {
       setDeleting(id);
       await blogService.deleteBlog(id);
-      fetchBlogs();
+      void fetchBlogs(true).catch(console.error);
     } catch (error) {
       console.error('Error deleting blog:', error);
       alert('Failed to delete blog');
@@ -75,7 +86,7 @@ export default function BlogsPage() {
   const handleTogglePublish = async (id: number) => {
     try {
       await blogService.togglePublishStatus(id);
-      fetchBlogs();
+      void fetchBlogs(true).catch(console.error);
     } catch (error) {
       console.error('Error toggling publish status:', error);
       alert('Failed to update blog status');
@@ -114,11 +125,7 @@ export default function BlogsPage() {
       </div>
 
       {/* Blogs List */}
-      {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
-        </div>
-      ) : blogs.length === 0 ? (
+      {loading ? <PageLoading /> : blogs.length === 0 ? (
         <div className="bg-card rounded-xl p-12 text-center shadow-sm border border-border">
           <div className="w-16 h-16 bg-hover rounded-full flex items-center justify-center mx-auto mb-4">
             <Search className="w-8 h-8 text-text-muted" />

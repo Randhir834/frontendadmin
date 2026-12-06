@@ -1,5 +1,8 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -90,9 +93,9 @@ export default function InstructorLeadsPage() {
     }
   }, [authError]);
 
-  const fetchData = async () => {
+  const fetchData = async (background = false) => {
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       // Fetch both leads and stats simultaneously to prevent staggered loading
       const [leadsData, statsData] = await Promise.all([
         getInstructorLeads(),
@@ -101,6 +104,7 @@ export default function InstructorLeadsPage() {
       setLeads(leadsData.registrations || []);
       setStats(statsData);
     } catch (error: any) {
+      if (background) throw error;
       console.error('Failed to fetch instructor leads:', error);
       if (error.response?.status === 401) {
         toast.error('Session expired. Please login again.');
@@ -108,9 +112,11 @@ export default function InstructorLeadsPage() {
         toast.error('Failed to load instructor leads');
       }
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('leads', () => fetchData(true));
 
   const filteredLeads = leads.filter((lead) => {
     const matchesStatus =
@@ -145,7 +151,7 @@ export default function InstructorLeadsPage() {
       setShowStatusModal(false);
       setLeadToUpdate(null);
       setStatusNotes('');
-      fetchData();
+      void fetchData(true).catch(console.error);
     } catch (error) {
       console.error('Failed to update status:', error);
       toast.error('Failed to update status');
@@ -168,7 +174,7 @@ export default function InstructorLeadsPage() {
       toast.success('Lead deleted successfully');
       setShowDeleteModal(false);
       setLeadToDelete(null);
-      fetchData();
+      void fetchData(true).catch(console.error);
     } catch (error) {
       console.error('Failed to delete lead:', error);
       toast.error('Failed to delete lead');
@@ -228,7 +234,7 @@ export default function InstructorLeadsPage() {
 
       const result = await importInstructorLeads(leadsToImport);
       toast.success(result.message);
-      fetchData();
+      void fetchData(true).catch(console.error);
     } catch (error) {
       console.error('Failed to import leads:', error);
       toast.error('Failed to import leads');
@@ -422,11 +428,7 @@ export default function InstructorLeadsPage() {
       </div>
 
       {/* Leads List */}
-      {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-purple-600" />
-        </div>
-      ) : filteredLeads.length === 0 ? (
+      {loading ? <PageLoading /> : filteredLeads.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
           <ClipboardList className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No Applications Found</h3>

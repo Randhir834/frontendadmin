@@ -1,5 +1,6 @@
 'use client';
 
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { 
   X, Mail, Calendar, Badge, User, Loader2, AlertCircle, Phone, MapPin, 
@@ -99,12 +100,7 @@ export default function UserDetailModal({ userId, role, onClose }: UserDetailMod
 
         {/* Content */}
         <div className="p-3 sm:p-4 md:p-6">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-4">
-              <Loader2 size={40} className="text-primary-500 animate-spin" />
-              <p className="text-gray-600">Loading user details...</p>
-            </div>
-          ) : error ? (
+          {loading ? <SectionLoading /> : error ? (
             <div className="flex flex-col items-center justify-center py-16 gap-4 text-center">
               <AlertCircle size={40} className="text-red-500" />
               <p className="text-red-600 font-medium">{error}</p>

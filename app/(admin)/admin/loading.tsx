@@ -1,5 +1,1 @@
-import { PageLoading } from '@/components/ui/LoadingSpinner';
-
-export default function Loading() {
-  return <PageLoading message="Loading dashboard..." />;
-}
+export { PageLoading as default } from '@/components/ui/LoadingSpinner';

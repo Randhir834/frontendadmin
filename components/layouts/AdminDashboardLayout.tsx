@@ -1,5 +1,8 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -58,6 +61,10 @@ export default function AdminDashboardLayout({ children }: AdminDashboardLayoutP
     }
   }, [mounted]);
 
+  useDataRefresh('users', async () => {
+    setUser(await userService.getProfile());
+  });
+
   const displayName = user?.name || 'Admin';
   const avatarUrl = user?.avatar_url || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=1B8A44&color=fff&size=128`;
 
@@ -70,11 +77,7 @@ export default function AdminDashboardLayout({ children }: AdminDashboardLayoutP
   };
 
   if (!mounted) {
-    return (
-      <div className="min-h-screen bg-[#F5F5F5] flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-primary-500 animate-spin" />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   return (

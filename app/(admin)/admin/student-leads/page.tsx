@@ -1,5 +1,8 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import {
@@ -89,9 +92,9 @@ export default function StudentLeadsPage() {
     }
   }, [authError]);
 
-  const fetchData = async () => {
+  const fetchData = async (background = false) => {
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       // Fetch both leads and stats simultaneously to prevent staggered loading
       const [contactData, trialData, statsData] = await Promise.all([
         getStudentLeads({ limit: 1000 }),
@@ -102,6 +105,7 @@ export default function StudentLeadsPage() {
       setTrialRequests(trialData.trialRequests || []);
       setStats(statsData);
     } catch (error: any) {
+      if (background) throw error;
       console.error('Failed to fetch student leads:', error);
       if (error.response?.status === 401) {
         toast.error('Session expired. Please login again.');
@@ -109,9 +113,11 @@ export default function StudentLeadsPage() {
         toast.error('Failed to load student leads');
       }
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('leads', () => fetchData(true));
 
   // Combine and filter leads
   useEffect(() => {
@@ -184,7 +190,7 @@ export default function StudentLeadsPage() {
       setShowStatusModal(false);
       setLeadToUpdate(null);
       setStatusNotes('');
-      fetchData();
+      void fetchData(true).catch(console.error);
     } catch (error) {
       console.error('Failed to update status:', error);
       toast.error('Failed to update status');
@@ -248,7 +254,7 @@ export default function StudentLeadsPage() {
 
       const result = await importStudentLeads(leadsToImport);
       toast.success(result.message);
-      fetchData();
+      void fetchData(true).catch(console.error);
     } catch (error) {
       console.error('Failed to import leads:', error);
       toast.error('Failed to import leads');
@@ -482,11 +488,7 @@ export default function StudentLeadsPage() {
       </div>
 
       {/* Leads List */}
-      {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-600" />
-        </div>
-      ) : filteredLeads.length === 0 ? (
+      {loading ? <PageLoading /> : filteredLeads.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
           <UserPlus className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No Leads Found</h3>

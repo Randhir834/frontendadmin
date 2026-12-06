@@ -1,8 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState, use } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Loader2, BookOpen, Eye, Shield, FileText, Image, Presentation, Clock, User, Folder, ChevronDown, ChevronRight } from 'lucide-react';
+import { ArrowLeft, BookOpen, Eye, Shield, FileText, Image, Presentation, Clock, User, Folder, ChevronDown, ChevronRight } from 'lucide-react';
 import Card, { CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import SecureFileViewer from '@/components/secure/SecureFileViewer';
@@ -22,26 +25,30 @@ export default function InstructorCourseMaterialsPage({ params }: { params: Prom
   const [error, setError] = useState<string | null>(null);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        setLoading(true);
-        
-        // Fetch course details and materials in parallel
-        const [courseRes, materialsRes] = await Promise.all([
-          courseService.getCourseById(courseId),
-          courseMaterialService.getCourseMaterials(courseId)
-        ]);
+  const fetchData = async (background = false) => {
+    try {
+      if (!background) setLoading(true);
 
-        setCourse(courseRes.course || null);
-        setMaterials(materialsRes.materials || []);
-      } catch (err) {
-        console.error('Failed to fetch data:', err);
-        setError(err instanceof Error ? err.message : 'Failed to load course materials');
-      } finally {
-        setLoading(false);
-      }
-    };
+      // Fetch course details and materials in parallel
+      const [courseRes, materialsRes] = await Promise.all([
+        courseService.getCourseById(courseId),
+        courseMaterialService.getCourseMaterials(courseId)
+      ]);
+
+      setCourse(courseRes.course || null);
+      setMaterials(materialsRes.materials || []);
+    } catch (err) {
+      if (background) throw err;
+      console.error('Failed to fetch data:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load course materials');
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('courses materials', () => fetchData(true));
+
+  useEffect(() => {
 
     fetchData();
   }, [courseId]);
@@ -84,13 +91,7 @@ export default function InstructorCourseMaterialsPage({ params }: { params: Prom
   };
 
   if (loading) {
-    return (
-      <div className="p-4 sm:p-6 lg:p-8">
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-8 animate-spin text-primary-500" />
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (error || !course) {

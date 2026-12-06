@@ -1,5 +1,8 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import api from '@/services/api';
@@ -41,17 +44,20 @@ export default function AdminStudentsPage() {
     fetchStudents();
   }, []);
 
-  const fetchStudents = async () => {
+  const fetchStudents = async (background = false) => {
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       const res = await api.get('/admin/students/stats');
       setStudents(res.data.students || []);
     } catch (error) {
+      if (background) throw error;
       console.error('Failed to fetch students:', error);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('users courses enrollments learning live-classes', () => fetchStudents(true));
 
   const filteredStudents = students.filter(student =>
     student.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -160,11 +166,7 @@ export default function AdminStudentsPage() {
       {/* Students Table */}
       <div className="bg-white rounded-xl border border-[#E2E8F0] overflow-hidden">
         <div className="overflow-x-auto">
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="w-8 h-8 animate-spin text-[#6366F1]" />
-            </div>
-          ) : filteredStudents.length === 0 ? (
+          {loading ? <PageLoading /> : filteredStudents.length === 0 ? (
             <div className="text-center py-12">
               <User className="w-12 h-12 text-[#CBD5E1] mx-auto mb-3" />
               <p className="text-[#64748B]">No students found</p>

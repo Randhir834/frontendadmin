@@ -1,11 +1,13 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Users, Loader2, Download, Award, PlusCircle } from 'lucide-react';
+import { Users, Download, Award, PlusCircle } from 'lucide-react';
 import UserCard from '@/components/UserCard';
 import Button from '@/components/ui/Button';
-import LoadingSpinner from '@/components/LoadingSpinner';
 import { adminService } from '@/services/adminService';
 import type { User } from '@/types';
 
@@ -16,19 +18,23 @@ export default function AdminInstructorsPage() {
   const [specializationFilter, setSpecializationFilter] = useState('');
   const [locationFilter, setLocationFilter] = useState('');
 
+  const fetchInstructors = async (background = false) => {
+    try {
+      if (!background) setLoading(true);
+      const data = await adminService.getUsers('instructor');
+      setUsers(data.users);
+    } catch (error) {
+      if (background) throw error;
+      console.error('Failed to fetch instructors:', error);
+      setUsers([]);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('users courses admin', () => fetchInstructors(true));
+
   useEffect(() => {
-    const fetchInstructors = async () => {
-      try {
-        setLoading(true);
-        const data = await adminService.getUsers('instructor');
-        setUsers(data.users);
-      } catch (error) {
-        console.error('Failed to fetch instructors:', error);
-        setUsers([]);
-      } finally {
-        setLoading(false);
-      }
-    };
 
     fetchInstructors();
   }, []);
@@ -146,11 +152,7 @@ export default function AdminInstructorsPage() {
       </div>
 
       {/* Content */}
-      {loading ? (
-        <div className="flex items-center justify-center py-20">
-          <LoadingSpinner size="lg" text="Loading instructors..." />
-        </div>
-      ) : filteredUsers.length === 0 ? (
+      {loading ? <PageLoading /> : filteredUsers.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
           <div className="p-4 bg-gray-100 rounded-full">
             <Users size={48} className="text-gray-400" />

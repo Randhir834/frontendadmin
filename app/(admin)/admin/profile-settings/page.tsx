@@ -1,5 +1,6 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect } from 'react';
 import {
   Mail, Phone, MapPin, Calendar, Camera, Shield, LogOut, Loader2, Trash2, Save, User as UserIcon
@@ -191,14 +192,7 @@ export default function AdminProfileSettingsPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex-1 flex items-center justify-center h-[calc(100vh-73px)]">
-        <div className="text-center">
-          <Loader2 className="size-8 animate-spin text-[#1E88E5] mx-auto mb-4" />
-          <p className="text-[#78909C]">Loading profile...</p>
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   const displayName = user?.name || 'Admin';

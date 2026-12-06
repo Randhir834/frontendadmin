@@ -1,6 +1,12 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading, SectionLoading } from '@/components/ui/LoadingSpinner';
+import { canJoinLiveClass } from '@/lib/liveClassTiming';
+import { useLiveClassClock } from '@/hooks/useLiveClassClock';
+
+import { useMemo, useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import api from '@/services/api';
 import { 
@@ -103,6 +109,8 @@ export default function StudentDetailPage() {
   const studentId = params?.id as string;
 
   const [data, setData] = useState<StudentData | null>(null);
+  const classTimings = useMemo(() => data?.enrollments.flatMap((enrollment) => enrollment.live_classes) ?? [], [data]);
+  const now = useLiveClassClock(classTimings);
   const [loading, setLoading] = useState(true);
   const [showEnrollModal, setShowEnrollModal] = useState(false);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -122,17 +130,20 @@ export default function StudentDetailPage() {
     }
   }, [studentId]);
 
-  const fetchStudentData = async () => {
+  const fetchStudentData = async (background = false) => {
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       const res = await api.get(`/admin/students/${studentId}/stats`);
       setData(res.data);
     } catch (error) {
+      if (background) throw error;
       console.error('Failed to fetch student data:', error);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
+
+  useDataRefresh('users courses enrollments learning live-classes', () => fetchStudentData(true), Boolean(studentId));
 
   const fetchAvailableCourses = async () => {
     try {
@@ -228,11 +239,7 @@ export default function StudentDetailPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="w-8 h-8 animate-spin text-[#6366F1]" />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!data) {
@@ -326,11 +333,7 @@ export default function StudentDetailPage() {
 
                 {/* Course List */}
                 <div className="space-y-3 max-h-64 overflow-y-auto">
-                  {loadingCourses ? (
-                    <div className="flex items-center justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-[#6366F1]" />
-                    </div>
-                  ) : getFilteredCourses().length === 0 ? (
+                  {loadingCourses ? <SectionLoading /> : getFilteredCourses().length === 0 ? (
                     <div className="text-center py-12">
                       <BookOpen className="w-12 h-12 text-[#CBD5E1] mx-auto mb-3" />
                       <p className="text-[#64748B] text-sm">
@@ -423,11 +426,7 @@ export default function StudentDetailPage() {
                     </div>
                   </div>
 
-                  {loadingInstructors ? (
-                    <div className="flex items-center justify-center py-12">
-                      <Loader2 className="w-8 h-8 animate-spin text-[#6366F1]" />
-                    </div>
-                  ) : getFilteredInstructors().length === 0 ? (
+                  {loadingInstructors ? <SectionLoading /> : getFilteredInstructors().length === 0 ? (
                     <div className="text-center py-12">
                       <User className="w-12 h-12 text-[#CBD5E1] mx-auto mb-3" />
                       <p className="text-[#64748B] text-sm">
@@ -790,15 +789,16 @@ export default function StudentDetailPage() {
                           }`}>
                             {liveClass.status}
                           </span>
-                          <a
+                          {canJoinLiveClass(liveClass, now) && <a
                             href={liveClass.meet_link}
+                            onClick={(event) => { if (!canJoinLiveClass(liveClass)) event.preventDefault(); }}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="p-2 hover:bg-[#E2E8F0] rounded transition-colors"
                             title="Open Meet Link"
                           >
                             <ExternalLink className="w-4 h-4 text-[#6366F1]" />
-                          </a>
+                          </a>}
                         </div>
                       </div>
                     ))}

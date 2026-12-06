@@ -1,5 +1,6 @@
 'use client';
 
+import { PageLoading, SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect, use, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Loader2, Check, Upload, Plus, Minus, FileText, Image, Presentation, Trash2, Shield, ExternalLink, Download, AlertCircle, Folder, FolderOpen, ArrowUpDown, ChevronDown, ChevronRight, Edit } from 'lucide-react';
@@ -654,11 +655,7 @@ export default function AdminEditCoursePage({ params }: { params: Promise<{ id: 
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <Loader2 className="size-8 animate-spin text-primary-500" />
-      </div>
-    );
+    return <PageLoading />;
   }
 
   return (
@@ -816,12 +813,7 @@ export default function AdminEditCoursePage({ params }: { params: Promise<{ id: 
           </CardHeader>
           <CardContent className="space-y-6">
             {/* Existing Materials */}
-            {materialsLoading ? (
-              <div className="flex items-center justify-center py-8">
-                <Loader2 className="h-6 w-6 animate-spin text-primary-500" />
-                <span className="ml-2 text-sm text-text-muted">Loading materials...</span>
-              </div>
-            ) : existingMaterials.length > 0 ? (
+            {materialsLoading ? <SectionLoading /> : existingMaterials.length > 0 ? (
               <div className="space-y-4">
                 <h4 className="font-medium text-text-primary flex items-center space-x-2">
                   <FileText className="h-4 w-4" />

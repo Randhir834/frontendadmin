@@ -1,8 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Users, GraduationCap, BookOpen, DollarSign, PlusCircle, Loader2, Shield } from 'lucide-react';
+import { Users, GraduationCap, BookOpen, DollarSign, PlusCircle, Shield } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import api from '@/services/api';
@@ -12,31 +15,35 @@ export default function AdminHomePage() {
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const fetchStats = async (background = false) => {
+    try {
+      const res = await api.get('/admin/analytics');
+      setStats(res.data.stats || {
+        totalStudents: 0,
+        totalInstructors: 0,
+        totalCourses: 0,
+        totalEnrollments: 0,
+        totalRevenue: 0
+      });
+    } catch (error) {
+      if (background) throw error;
+      console.error('Failed to fetch analytics:', error);
+      // Set default stats if analytics fails
+      setStats({
+        totalStudents: 0,
+        totalInstructors: 0,
+        totalCourses: 0,
+        totalEnrollments: 0,
+        totalRevenue: 0
+      });
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('users courses enrollments admin', () => fetchStats(true));
+
   useEffect(() => {
-    const fetchStats = async () => {
-      try {
-        const res = await api.get('/admin/analytics');
-        setStats(res.data.stats || {
-          totalStudents: 0,
-          totalInstructors: 0,
-          totalCourses: 0,
-          totalEnrollments: 0,
-          totalRevenue: 0
-        });
-      } catch (error) {
-        console.error('Failed to fetch analytics:', error);
-        // Set default stats if analytics fails
-        setStats({
-          totalStudents: 0,
-          totalInstructors: 0,
-          totalCourses: 0,
-          totalEnrollments: 0,
-          totalRevenue: 0
-        });
-      } finally {
-        setLoading(false);
-      }
-    };
     fetchStats();
   }, []);
 
@@ -70,11 +77,7 @@ export default function AdminHomePage() {
         </Link>
       </div>
 
-      {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-8 animate-spin text-primary-500" />
-        </div>
-      ) : (
+      {loading ? <PageLoading /> : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {statCards.map((card) => (
             <Card key={card.label}>

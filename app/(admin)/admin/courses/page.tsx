@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { useEffect, useState, Suspense, useRef } from 'react';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { PlusCircle, BookOpen, Edit, Trash2, Eye, Loader2, Users } from 'lucide-react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { PlusCircle, BookOpen, Edit, Trash2, Eye, Users } from 'lucide-react';
 import Card, { CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
 import Button from '@/components/ui/Button';
 import CourseCard from '@/components/ui/CourseCard';
@@ -15,6 +17,7 @@ import type { Course, Category } from '@/types';
 import { PageLoading } from '@/components/ui/LoadingSpinner';
 
 function CoursesContent() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [courses, setCourses] = useState<Course[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -32,39 +35,53 @@ function CoursesContent() {
     sort_order: (searchParams?.get('sort_order') as 'asc' | 'desc') || 'desc'
   });
 
-  const fetchCourses = async () => {
+  const latestRequest = useRef(0);
+
+  const fetchCourses = async (background = false) => {
+    const request = ++latestRequest.current;
     try {
-      setLoading(true);
+      if (!background) setLoading(true);
       const cleanFilters = Object.fromEntries(
         Object.entries(filters).filter(([_, value]) => value !== '')
       );
       const data = await courseService.getCourses(cleanFilters);
+      if (request !== latestRequest.current) return;
       setCourses(data.courses || []);
     } catch (error) {
+      if (request !== latestRequest.current) return;
+      if (background) throw error;
       console.error('Failed to fetch courses:', error);
       setCourses([]);
     } finally {
-      setLoading(false);
+      if (!background) setLoading(false);
     }
   };
 
-  const fetchCategories = async () => {
+  useDataRefresh('courses enrollments learning', () => fetchCourses(true));
+
+  const fetchCategories = async (background = false) => {
     try {
       const data = await categoryService.getCategories();
       setCategories(data.categories || []);
     } catch (error) {
+      if (background) throw error;
       console.error('Failed to fetch categories:', error);
     }
   };
 
-  const fetchInstructors = async () => {
+  useDataRefresh('courses', () => fetchCategories(true));
+
+  const fetchInstructors = async (background = false) => {
     try {
       const response = await api.get('/admin/users?role=instructor');
       setInstructors(response.data.users || []);
     } catch (error) {
+      if (background) throw error;
       console.error('Failed to fetch instructors:', error);
     }
   };
+
+  useDataRefresh('users admin', () => fetchInstructors(true));
 
   useEffect(() => {
     fetchCourses();
@@ -91,7 +108,7 @@ function CoursesContent() {
   };
 
   const handleEdit = (id: number) => {
-    window.location.href = `/admin/courses/${id}/edit`;
+    router.push(`/admin/courses/${id}/edit`);
   };
 
   const handleFiltersChange = (newFilters: any) => {
@@ -158,11 +175,7 @@ function CoursesContent() {
       </div>
 
       {/* Course Grid */}
-      {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="size-8 animate-spin text-[#1E88E5]" />
-        </div>
-      ) : courses.length === 0 ? (
+      {loading ? <PageLoading /> : courses.length === 0 ? (
         <Card>
           <CardContent>
             <div className="text-center py-12">
@@ -198,7 +211,7 @@ function CoursesContent() {
 
 export default function AdminCoursesPage() {
   return (
-    <Suspense fallback={<PageLoading message="Loading courses..." />}>
+    <Suspense fallback={<PageLoading />}>
       <CoursesContent />
     </Suspense>
   );

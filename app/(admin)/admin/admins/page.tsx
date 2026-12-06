@@ -1,8 +1,11 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Shield, Loader2, Search, UserCog } from 'lucide-react';
+import { Shield, Search, UserCog } from 'lucide-react';
 import UserCard from '@/components/UserCard';
 import { adminService } from '@/services/adminService';
 import type { User } from '@/types';
@@ -13,19 +16,23 @@ export default function AdminsPage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
 
+  const fetchAdmins = async (background = false) => {
+    try {
+      if (!background) setLoading(true);
+      const data = await adminService.getUsers('admin');
+      setUsers(data.users);
+    } catch (error) {
+      if (background) throw error;
+      console.error('Failed to fetch admins:', error);
+      setUsers([]);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
+  useDataRefresh('users admin', () => fetchAdmins(true));
+
   useEffect(() => {
-    const fetchAdmins = async () => {
-      try {
-        setLoading(true);
-        const data = await adminService.getUsers('admin');
-        setUsers(data.users);
-      } catch (error) {
-        console.error('Failed to fetch admins:', error);
-        setUsers([]);
-      } finally {
-        setLoading(false);
-      }
-    };
 
     fetchAdmins();
   }, []);
@@ -72,11 +79,7 @@ export default function AdminsPage() {
       </div>
 
       {/* Content */}
-      {loading ? (
-        <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-red-600" />
-        </div>
-      ) : filteredUsers.length === 0 ? (
+      {loading ? <PageLoading /> : filteredUsers.length === 0 ? (
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-12 text-center">
           <Shield className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-lg font-semibold text-gray-900 mb-2">No Administrators Found</h3>

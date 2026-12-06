@@ -1,5 +1,7 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
+
 import { useState, useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Save, Upload, Image as ImageIcon, Edit } from 'lucide-react';
@@ -129,11 +131,7 @@ export default function EditBlogPage({ params }: { params: Promise<{ id: string 
   };
 
   if (fetching) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   return (

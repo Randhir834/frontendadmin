@@ -1,5 +1,8 @@
 'use client';
 
+import { useDataRefresh } from '@/hooks/useDataRefresh';
+
+import { PageLoading, SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useMemo, useState, use } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -25,51 +28,48 @@ export default function AdminCourseViewPage({ params }: { params: Promise<{ id: 
   const [loading, setLoading] = useState(true);
   const [studentsLoading, setStudentsLoading] = useState(false);
 
+  const fetchCourseData = async (background = false) => {
+    if (!background) setLoading(true);
+    try {
+      const courseRes = await courseService.getCourseById(courseId);
+      setCourse(courseRes.course || null);
+      const statsRes = await courseService.getCourseEnrollmentStats(courseId);
+      setEnrollmentStats(statsRes.stats || null);
+    } catch (error) {
+      if (background) throw error;
+      console.error('Failed to load course data:', error);
+    } finally {
+      if (!background) setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const fetchCourseData = async () => {
-      try {
-        setLoading(true);
-        
-        // Fetch course details
-        const courseRes = await courseService.getCourseById(courseId);
-        setCourse(courseRes.course || null);
-
-        // Fetch enrollment stats
-        try {
-          const statsRes = await courseService.getCourseEnrollmentStats(courseId);
-          setEnrollmentStats(statsRes.stats || null);
-        } catch (error) {
-          console.error('Failed to fetch enrollment stats:', error);
-          setEnrollmentStats(null);
-        }
-
-      } catch (error) {
-        console.error('Failed to fetch course:', error);
-        setCourse(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchCourseData();
+    void fetchCourseData();
   }, [courseId]);
 
+  useDataRefresh('courses enrollments users learning', () => fetchCourseData(true));
+
   // Fetch enrolled students
+  const fetchStudents = async (background = false) => {
+    try {
+      if (!background) setStudentsLoading(true);
+      const res = await courseService.getCourseEnrollments(courseId, {
+        sort_by: 'enrolled_at',
+        sort_order: 'desc'
+      });
+      setStudents(res.enrollments || []);
+    } catch (error) {
+      if (background) throw error;
+      console.error('Failed to fetch students:', error);
+      setStudents([]);
+    } finally {
+      if (!background) setStudentsLoading(false);
+    }
+  };
+
+  useDataRefresh('enrollments users learning', () => fetchStudents(true));
+
   useEffect(() => {
-    const fetchStudents = async () => {
-      try {
-        setStudentsLoading(true);
-        const res = await courseService.getCourseEnrollments(courseId, {
-          sort_by: 'enrolled_at',
-          sort_order: 'desc'
-        });
-        setStudents(res.enrollments || []);
-      } catch (error) {
-        console.error('Failed to fetch students:', error);
-        setStudents([]);
-      } finally {
-        setStudentsLoading(false);
-      }
-    };
     fetchStudents();
   }, [courseId]);
 
@@ -94,13 +94,7 @@ export default function AdminCourseViewPage({ params }: { params: Promise<{ id: 
   };
 
   if (loading) {
-    return (
-      <div className="p-4 md:p-8">
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="size-10 animate-spin text-[#1E88E5]" />
-        </div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   if (!course) {
@@ -271,11 +265,7 @@ export default function AdminCourseViewPage({ params }: { params: Promise<{ id: 
           </div>
         </CardHeader>
         <CardContent>
-          {studentsLoading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="size-6 animate-spin text-[#1E88E5]" />
-            </div>
-          ) : filteredStudents.length === 0 ? (
+          {studentsLoading ? <SectionLoading /> : filteredStudents.length === 0 ? (
             <div className="text-center py-12">
               <Users className="size-16 text-[#CBD5E1] mx-auto mb-4" />
               <p className="text-sm text-[#64748B] font-medium">

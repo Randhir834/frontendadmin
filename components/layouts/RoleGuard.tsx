@@ -1,5 +1,6 @@
 'use client';
 
+import { PageLoading } from '@/components/ui/LoadingSpinner';
 import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -73,13 +74,7 @@ export default function RoleGuard({
     // Critical: Handle bfcache restoration (back/forward navigation)
     const handlePageShow = (event: PageTransitionEvent) => {
       // If page is loaded from bfcache (persisted), revalidate auth
-      if (event.persisted) {
-        const hasValidAuth = checkAuth();
-        if (!hasValidAuth) {
-          // Force reload to ensure clean state
-          window.location.reload();
-        }
-      }
+      if (event.persisted) checkAuth();
     };
 
     // Check auth on mount and pathname change
@@ -133,29 +128,9 @@ export default function RoleGuard({
     };
   }, [allowedRoles, router, pathname]);
 
-  // Prevent rendering of stale content from bfcache
-  useEffect(() => {
-    // Set a marker to detect if page was loaded from cache
-    const unloadHandler = () => {
-      // This will be cleared if page is truly unloaded
-      // but persist if cached
-      sessionStorage.setItem('page_loaded', 'true');
-    };
-
-    window.addEventListener('beforeunload', unloadHandler);
-
-    return () => {
-      window.removeEventListener('beforeunload', unloadHandler);
-    };
-  }, []);
-
   // Show loading state while checking
   if (isChecking) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      </div>
-    );
+    return <PageLoading />;
   }
 
   // Only render children if authorized

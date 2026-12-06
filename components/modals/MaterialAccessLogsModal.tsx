@@ -1,7 +1,8 @@
 'use client';
 
+import { SectionLoading } from '@/components/ui/LoadingSpinner';
 import { useState, useEffect } from 'react';
-import { X, Loader2, Eye, Shield, AlertCircle, Download } from 'lucide-react';
+import { X, Eye, Shield, AlertCircle, Download } from 'lucide-react';
 import Button from '../ui/Button';
 import { courseMaterialService } from '@/services/courseMaterialService';
 
@@ -158,11 +159,7 @@ export default function MaterialAccessLogsModal({
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-6">
-          {loading ? (
-            <div className="flex items-center justify-center py-12">
-              <Loader2 className="size-8 animate-spin text-[#1E88E5]" />
-            </div>
-          ) : filteredLogs.length === 0 ? (
+          {loading ? <SectionLoading /> : filteredLogs.length === 0 ? (
             <div className="text-center py-12">
               <Eye className="size-16 text-[#CBD5E1] mx-auto mb-4" />
               <p className="text-[#64748B]">No access logs found</p>

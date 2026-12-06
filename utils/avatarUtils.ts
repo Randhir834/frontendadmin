@@ -1,6 +1,6 @@
 // Get the base URL without /api suffix for static file access
 const getBaseUrl = () => {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001/api';
+  const apiUrl = '/api';
   // Remove /api suffix if present to get base URL for uploads
   return apiUrl.replace(/\/api$/, '');
 };

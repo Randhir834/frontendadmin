@@ -7,9 +7,9 @@ export default function AuthGroupLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
 
   if (
-    pathname === '/login' ||
-    pathname === '/forgot-password' ||
-    pathname === '/reset-password'
+    pathname === '/admin/login' ||
+    pathname === '/admin/forgot-password' ||
+    pathname === '/admin/reset-password'
   ) {
     return <>{children}</>;
   }

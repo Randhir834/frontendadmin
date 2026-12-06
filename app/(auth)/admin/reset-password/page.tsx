@@ -62,7 +62,7 @@ function ResetPasswordForm() {
             <p className="text-sm text-text-primary font-medium">Password Reset Successful!</p>
             <p className="text-sm text-text-secondary">Your password has been updated. You can now sign in with your new password.</p>
           </div>
-          <Link href="/login" className="inline-flex w-full py-3 rounded-xl bg-primary-500 text-white font-medium text-sm hover:bg-primary-600 active:bg-primary-700 transition-colors items-center justify-center gap-2 shadow-sm">
+          <Link href="/admin/login" className="inline-flex w-full py-3 rounded-xl bg-primary-500 text-white font-medium text-sm hover:bg-primary-600 active:bg-primary-700 transition-colors items-center justify-center gap-2 shadow-sm">
             Continue to Sign In
           </Link>
         </div>
@@ -100,7 +100,7 @@ function ResetPasswordForm() {
       )}
 
       <p className="mt-6 text-center text-sm text-text-muted">
-        <Link href="/login" className="text-primary-500 font-semibold">
+        <Link href="/admin/login" className="text-primary-500 font-semibold">
           Back to sign in
         </Link>
       </p>

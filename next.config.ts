@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  assetPrefix: "/admin-assets",
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

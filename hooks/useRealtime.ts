@@ -1,9 +1,9 @@
 'use client';
 
+import { socketAuth } from '@/lib/socketAuth';
 import { useEffect, useRef, useCallback } from 'react';
 import { io, Socket } from 'socket.io-client';
 
-const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
 
 // Real-time event types
 export const REALTIME_EVENTS = {
@@ -78,7 +78,8 @@ let socketInstance: Socket | null = null;
  */
 const getSocket = (): Socket => {
   if (!socketInstance) {
-    socketInstance = io(SOCKET_URL, {
+    socketInstance = io({
+      auth: socketAuth,
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionDelay: 1000,

@@ -15,7 +15,7 @@ export default function InstructorCoursesPage() {
 
   useEffect(() => {
     // Get user info from localStorage
-    const userData = localStorage.getItem('user');
+    const userData = localStorage.getItem('admin:user');
     if (userData) {
       try {
         const parsedUser = JSON.parse(userData);

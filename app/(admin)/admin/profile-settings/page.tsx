@@ -237,7 +237,7 @@ export default function AdminProfileSettingsPage() {
             <div className="w-24 h-24 md:w-32 md:h-32 rounded-full overflow-hidden border-4 border-[#F1F8E9]">
               <img 
                 src={user?.avatar_url 
-                  ? (user.avatar_url.startsWith('http') ? user.avatar_url : `http://localhost:5001${user.avatar_url}`)
+                  ? (user.avatar_url.startsWith('http') ? user.avatar_url : user.avatar_url)
                   : `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=1B8A44&color=fff&size=256`
                 } 
                 alt={displayName}

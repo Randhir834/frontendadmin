@@ -1,5 +1,6 @@
 'use client';
 
+import { socketAuth } from '@/lib/socketAuth';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
@@ -46,8 +47,8 @@ export default function ReviewsManagementPage() {
   // Check authentication on mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const token = localStorage.getItem('token');
-      const user = localStorage.getItem('user');
+      const token = localStorage.getItem('admin:token');
+      const user = localStorage.getItem('admin:user');
       
       console.log('[Reviews] Auth check - Token exists:', !!token);
       console.log('[Reviews] Auth check - User exists:', !!user);
@@ -56,7 +57,7 @@ export default function ReviewsManagementPage() {
         console.error('[Reviews] No authentication token found');
         setAuthError(true);
         toast.error('Please login to access this page');
-        setTimeout(() => router.push('/login'), 2000);
+        setTimeout(() => router.push('/admin/login'), 2000);
         return;
       }
       
@@ -68,7 +69,7 @@ export default function ReviewsManagementPage() {
           console.error('[Reviews] User is not an admin');
           setAuthError(true);
           toast.error('Access denied. Admin privileges required.');
-          setTimeout(() => router.push('/admin'), 2000);
+          setTimeout(() => router.push('/admin/dashboard'), 2000);
           return;
         }
       } catch (error) {
@@ -86,7 +87,8 @@ export default function ReviewsManagementPage() {
 
   useEffect(() => {
     // Connect to Socket.IO for real-time updates
-    const socket: Socket = io(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001', {
+    const socket: Socket = io({
+      auth: socketAuth,
       transports: ['websocket', 'polling'],
     });
 

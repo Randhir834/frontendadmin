@@ -29,9 +29,9 @@ export function UserProvider({ children }: { children: ReactNode }) {
     setUser(updatedUser);
     // Also update localStorage if it exists
     if (typeof window !== 'undefined') {
-      const storedUser = localStorage.getItem('user');
+      const storedUser = localStorage.getItem('admin:user');
       if (storedUser) {
-        localStorage.setItem('user', JSON.stringify(updatedUser));
+        localStorage.setItem('admin:user', JSON.stringify(updatedUser));
       }
     }
   };
